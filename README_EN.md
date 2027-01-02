@@ -11,7 +11,7 @@
 > [!IMPORTANT]
 > **Version support: this project targets only the latest version of Google Photos.** Every new module release will state the Google Photos version it was built for in its release notes.
 >
-> **Current version v1.2.0 is adapted to:** Google Photos **8.3.0.1035852144** (versionCode `52801743`).
+> **Current version v1.3.0 is adapted to:** Google Photos **8.4.0.1038368332** (versionCode `52841751`).
 
 > The cover image and the mode preview below are illustrations made from real AMap tiles, not phone screenshots. The circular markers in the artwork are decorative.
 
@@ -24,7 +24,7 @@ This is an experimental **LSPosed / Vector module**. It overlays AMap tiles on G
 - It does not modify the Google Photos APK, your account, photos, or backups.
 - It does not replace Google Play services; it only uses hooks to read the map camera, markers, and map-type state from the original map objects.
 - It needs no AMap Open Platform API key.
-- It supports only the **latest version of Google Photos**. The currently verified version is **8.3.0.1035852144**.
+- It supports only the **latest version of Google Photos**. The currently verified version is **8.4.0.1038368332**.
 
 > [!NOTE]
 > This module replaces **map rendering**, not the whole Google Maps SDK with the AMap Android SDK. Google Photos' internal `GoogleMap` / `Marker` objects are an obfuscated private implementation; dropping in AMap's SDK would break many internal APIs. The current approach keeps the original map's camera, gestures, and Photos data callbacks, and replaces only what is actually drawn: the map and photo pins. It is a practical compromise that works.
@@ -64,7 +64,7 @@ AMap's public raster tiles do not include a separate terrain source, so Terrain 
 
 - A LSPosed / Vector framework that supports **libxposed API 102**. Verified on **Vector v2.2**.
 - **Fixed scope**: the module declares only `com.google.android.apps.photos` in `META-INF/xposed/scope.list` and sets `staticScope=true`; LSPosed / Vector Manager fixes its scope to Google Photos.
-- Currently adapted only to **Google Photos 8.3.0.1035852144** (versionCode `52801743`).
+- Currently adapted only to **Google Photos 8.4.0.1038368332** (versionCode `52841751`).
 - An Android 17 / API 37 device is recommended; other Android versions have not been tested.
 
 **Steps**
@@ -89,7 +89,7 @@ adb logcat -d -s PhotosAMap:I | Select-Object -Last 120
 On the Places map page you should normally see lines such as:
 
 ```text
-PhotosAMap: loaded Google Photos process; targetVersionCode=52801743
+PhotosAMap: loaded Google Photos process; targetVersionCode=52841751
 PhotosAMap: hooks installed
 PhotosAMap: GoogleMap wrapper created -> state@...
 PhotosAMap: AMap overlay attached: ...
@@ -108,7 +108,7 @@ Common cases:
 
 - **No `hooks installed`**: the module is not enabled, Photos is not selected in its scope, or Photos was not force-stopped after enabling.
 - **`hooks installed` appears, but no `GoogleMap wrapper created`**: the screen you opened has not created a map object, or this Photos version is not the adapted version.
-- **The Places map works, but photo details look unchanged**: make sure you are on v1.2.0 or newer and look for `photo-detail MapView hook installed`.
+- **The Places map works, but photo details look unchanged**: make sure you are on v1.3.0 or newer and look for `photo-detail MapView hook installed`.
 - **The light map appears with missing tiles**: tiles are downloaded one by one on first use; wait a few seconds and confirm the device can reach `*.is.autonavi.com`.
 - **Terrain mode has no hillshade**: check whether the device can reach `server.arcgisonline.com`; without it, Terrain mode falls back to the ordinary AMap road map.
 - **The module does not load at all**: check the Vector log for `Failed to load class ...HookEntry`. If it appears, enable LSPosed/Vector logging and attach the exception stack trace.
@@ -121,14 +121,14 @@ The module uses modern **libxposed API 102**. `META-INF/xposed/module.prop` sets
 
 ```text
 MapExploreActivity
- └─ MapExploreFragment (anev)
-     ├─ SupportMapFragment → map-ready callback → bxbk (obfuscated GoogleMap wrapper)
-     ├─ bxbk.a()  → CameraPosition
-     ├─ bxbk.b(bxcl) → bxck (add Marker)
-     ├─ bxck.f(LatLng) → update Marker position
-     ├─ bxck.j(bwcy) → update Marker icon
-     ├─ bxck.d() → remove Marker
-     └─ bxbk.c() → clear map
+ └─ MapExploreFragment (Laoag)
+     ├─ SupportMapFragment → map-ready callback → byag (obfuscated GoogleMap wrapper)
+     ├─ byag.a()  → CameraPosition
+     ├─ byag.b(bybh) → bybg (add Marker)
+     ├─ bybg.f(LatLng) → update Marker position
+     ├─ bybg.j(bxbj) → update Marker icon
+     ├─ bybg.d() → remove Marker
+     └─ byag.c() → clear map
 ```
 
 Photo details page:
@@ -140,13 +140,13 @@ LocalPhotosActivity (photo viewer)
      │   └─ com.google.maps.api.android.lib6.lite.m (Maps Lite Mode renderer)
      └─ location card, "Open in Maps"
 
-MapView.a(bxbq) → wrap the bxbq callback → capture bxbk
+MapView.a(byam) → wrap the byam callback → capture byag
 → bind the matching MapState to that MapView → add the AMap overlay canvas
 ```
 
-`MapOverlay` draws a transparent overlay above Google's renderer, reads the camera from `bxbk.a()`, converts coordinates locally, and requests AMap tiles. It does not consume touch events; they continue to the original Google map. The app's own photo grid, marker-click, and data-loading logic therefore keep working.
+`MapOverlay` draws a transparent overlay above Google's renderer, reads the camera from `byag.a()`, converts coordinates locally, and requests AMap tiles. It does not consume touch events; they continue to the original Google map. The app's own photo grid, marker-click, and data-loading logic therefore keep working.
 
-So that Google does not keep downloading its map underneath the AMap canvas, the module rewrites `bxbk.e(...)` (set map type) to `0` (`GoogleMap.MAP_TYPE_NONE`). For a MapView that never calls `e(int)` itself (the photo-details map, for example), it applies `MAP_TYPE_NONE` once the camera is ready. The camera, gestures, markers, and camera callbacks remain handled by the original `GoogleMap` object.
+So that Google does not keep downloading its map underneath the AMap canvas, the module rewrites `byag.e(...)` (set map type) to `0` (`GoogleMap.MAP_TYPE_NONE`). For a MapView that never calls `e(int)` itself (the photo-details map, for example), it applies `MAP_TYPE_NONE` once the camera is ready. The camera, gestures, markers, and camera callbacks remain handled by the original `GoogleMap` object.
 
 Main source files:
 
@@ -154,14 +154,14 @@ Main source files:
 | --- | --- |
 | `HookEntry.java` | Xposed entry point; finds obfuscated classes, installs hooks, binds MapViews |
 | `MapOverlay.java` | Downloads, caches, and draws AMap tiles, labels, and terrain shading; draws photo pins |
-| `MapRegistry.java` | Stores camera, marker, and MapView binding state keyed by `bxbk` / `bxck` objects |
+| `MapRegistry.java` | Stores camera, marker, and MapView binding state keyed by `byag` / `bybg` objects |
 | `Geo.java` | WGS-84 → GCJ-02 coordinate conversion |
 | `IconUtil.java` | Captures the original marker icons |
 | `SettingsActivity.java` | In-app installation notes page |
 
 ## Known limitations
 
-- **Only the latest Google Photos is supported**: currently only the obfuscated names and layout of **8.3.0.1035852144** are adapted. After a Photos update, a new module release may be needed.
+- **Only the latest Google Photos is supported**: currently only the obfuscated names and layout of **8.4.0.1038368332** are adapted. After a Photos update, a new module release may be needed.
 - **This is a map overlay, not a full AMap Android SDK replacement.** The original map control still handles the camera, gestures, and Photos data callbacks underneath.
 - The data-saving optimization stops Google map tile loading only. Google Photos' own requests for photos, markers, and account data still use the network, so this is not a fully offline mode.
 - Photo-marker taps are still hit-tested by the underlying Google map. After GCJ-02 correction, a tap may land slightly away from the visual pin; selecting the photo from the list is a reliable alternative.
@@ -180,7 +180,7 @@ GitHub Actions runs [`scripts/build-apk.sh`](scripts/build-apk.sh) automatically
 ```bash
 # Requires JDK 17 + Android SDK (build-tools with aapt2, d8, zipalign, apksigner)
 bash scripts/build-apk.sh
-# Output: dist/photos-amap-lsposed-v1.2.0.apk
+# Output: dist/photos-amap-lsposed-v1.3.0.apk
 ```
 
 The build uses only Android SDK tools, the JDK, and the bundled `libs/libxposed-api-102.jar`; it does not use Gradle to download plugins.

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/** State collected from the obfuscated Google Maps wrapper used by Google Photos 8.3.0. */
+/** State collected from the obfuscated Google Maps wrapper used by Google Photos 8.4.0. */
 final class MapRegistry {
     private MapRegistry() {}
 

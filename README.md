@@ -11,7 +11,7 @@
 > [!IMPORTANT]
 > **适配范围：本项目仅针对最新版本的 Google 相册。** 模块的每个新版本都会在发布说明中明确写出该版本适配的 Google 相册版本。
 >
-> **当前版本 v1.2.0 适配：** Google 相册 **8.3.0.1035852144**（versionCode `52801743`）。
+> **当前版本 v1.3.0 适配：** Google 相册 **8.4.0.1038368332**（versionCode `52841751`）。
 
 > 封面和下方模式图是用高德实际瓦片制作的示意图，不是手机截图；图上的圆形标记为装饰性示意。
 
@@ -24,7 +24,7 @@
 - 不修改 Google 相册 APK、账号、照片或备份。
 - 不替换 Play Services；只是通过 Hook 读取原地图的相机、标记和模式状态。
 - 不需要高德开放平台 API Key。
-- 仅适配 **Google 相册最新版本**；当前验证版本为 **8.3.0.1035852144**。
+- 仅适配 **Google 相册最新版本**；当前验证版本为 **8.4.0.1038368332**。
 
 > [!NOTE]
 > 本模块替换的是**地图显示**，不是把 Google Maps SDK 整体换成高德 Android SDK。Google 相册内部的 `GoogleMap` / `Marker` 是经过混淆的私有实现，直接替换成高德 SDK 会造成大量 API 失配；当前方案保留了原控件的相机、手势与 Google 相册数据回调，只替换实际绘制的地图和照片点。这是一个可运行的折中方案。
@@ -64,7 +64,7 @@
 
 - 支持 **libxposed API 102** 的 LSPosed / Vector 框架。已在 **Vector v2.2** 上验证。
 - **固定作用域**：模块在 `META-INF/xposed/scope.list` 中只声明 `com.google.android.apps.photos`，并设置 `staticScope=true`；LSPosed / Vector 管理器中作用域固定为 Google 相册。
-- 当前仅适配 **Google 相册 8.3.0.1035852144**（versionCode `52801743`）。
+- 当前仅适配 **Google 相册 8.4.0.1038368332**（versionCode `52841751`）。
 - 建议在 Android 17 / API 37 设备上使用；其他系统版本未经验证。
 
 **步骤**
@@ -89,7 +89,7 @@ adb logcat -d -s PhotosAMap:I | Select-Object -Last 120
 正常时，地点地图页会出现：
 
 ```text
-PhotosAMap: loaded Google Photos process; targetVersionCode=52801743
+PhotosAMap: loaded Google Photos process; targetVersionCode=52841751
 PhotosAMap: hooks installed
 PhotosAMap: GoogleMap wrapper created -> state@...
 PhotosAMap: AMap overlay attached: ...
@@ -108,7 +108,7 @@ PhotosAMap: photo-detail AMap overlay attached: ...
 
 - **没有 `hooks installed`**：模块未启用、作用域没有勾选 Google 相册，或启用后没有强行停止 Google 相册。
 - **有 `hooks installed`，但没有 `GoogleMap wrapper created`**：当前打开的页面没有创建地图对象，或者 Google 相册版本不是适配版本。
-- **地图页正常、但详情页仍显示原样**：确认使用的是 v1.2.0 或更新版本，并查看是否有 `photo-detail MapView hook installed`。
+- **地图页正常、但详情页仍显示原样**：确认使用的是 v1.3.0 或更新版本，并查看是否有 `photo-detail MapView hook installed`。
 - **地图是浅色底，但瓦片缺失**：首次打开需要逐块下载，等几秒；确认设备能访问 `*.is.autonavi.com`。
 - **地形模式没有山体阴影**：检查设备是否能访问 `server.arcgisonline.com`；不能访问时会显示普通高德道路图。
 - **模块完全没有加载**：请确认 Vector 日志中是否出现 `Failed to load class ...HookEntry`；如出现，开启 LSPosed/Vector 日志并附上异常堆栈。
@@ -121,14 +121,14 @@ PhotosAMap: photo-detail AMap overlay attached: ...
 
 ```text
 MapExploreActivity
- └─ MapExploreFragment (anev)
-     ├─ SupportMapFragment → 地图就绪回调 → bxbk（GoogleMap 的混淆包装）
-     ├─ bxbk.a()  → CameraPosition
-     ├─ bxbk.b(bxcl) → bxck（添加 Marker）
-     ├─ bxck.f(LatLng) → 更新 Marker 位置
-     ├─ bxck.j(bwcy) → 更新 Marker 图标
-     ├─ bxck.d() → 移除 Marker
-     └─ bxbk.c() → 清空地图
+ └─ MapExploreFragment (Laoag)
+     ├─ SupportMapFragment → 地图就绪回调 → byag（GoogleMap 的混淆包装）
+     ├─ byag.a()  → CameraPosition
+     ├─ byag.b(bybh) → bybg（添加 Marker）
+     ├─ bybg.f(LatLng) → 更新 Marker 位置
+     ├─ bybg.j(bxbj) → 更新 Marker 图标
+     ├─ bybg.d() → 移除 Marker
+     └─ byag.c() → 清空地图
 ```
 
 照片详情页：
@@ -140,13 +140,13 @@ LocalPhotosActivity（照片查看器）
      │   └─ com.google.maps.api.android.lib6.lite.m（Maps Lite Mode 渲染器）
      └─ 位置卡片、“在地图中打开”
 
-MapView.a(bxbq) → 包装 bxbq 回调 → 捕获 bxbk
+MapView.a(byam) → 包装 byam 回调 → 捕获 byag
 → 按照 MapView 绑定对应的 MapState → 添加高德覆盖画布
 ```
 
-`MapOverlay` 在 Google 的渲染器上方绘制一块透明覆盖层，读取 `bxbk.a()` 的相机信息，在本地换算坐标并请求高德瓦片。触摸事件不消费，继续交给原 Google 地图处理；因此 Google 相册自身的照片网格、标记点击和数据加载逻辑不受影响。
+`MapOverlay` 在 Google 的渲染器上方绘制一块透明覆盖层，读取 `byag.a()` 的相机信息，在本地换算坐标并请求高德瓦片。触摸事件不消费，继续交给原 Google 地图处理；因此 Google 相册自身的照片网格、标记点击和数据加载逻辑不受影响。
 
-为了让地图被高德接管后不再继续请求 Google 地图瓦片，模块会把 `bxbk.e(...)` 的“地图类型”调用改写成 `0`（`GoogleMap.MAP_TYPE_NONE`），并对没有主动调用 `e(int)` 的 MapView（例如照片详情页）在相机就绪后补设一次 `MAP_TYPE_NONE`。相机、手势、标记和相机事件仍由原 `GoogleMap` 对象处理。
+为了让地图被高德接管后不再继续请求 Google 地图瓦片，模块会把 `byag.e(...)` 的“地图类型”调用改写成 `0`（`GoogleMap.MAP_TYPE_NONE`），并对没有主动调用 `e(int)` 的 MapView（例如照片详情页）在相机就绪后补设一次 `MAP_TYPE_NONE`。相机、手势、标记和相机事件仍由原 `GoogleMap` 对象处理。
 
 主要源文件：
 
@@ -154,14 +154,14 @@ MapView.a(bxbq) → 包装 bxbq 回调 → 捕获 bxbk
 | --- | --- |
 | `HookEntry.java` | Xposed 入口；定位混淆类、安装 Hook、绑定多个 MapView |
 | `MapOverlay.java` | 高德瓦片、注记和地形阴影的下载/缓存与绘制；照片点绘制 |
-| `MapRegistry.java` | 按 `bxbk` / `bxck` 对象保存相机、标记、MapView 绑定状态 |
+| `MapRegistry.java` | 按 `byag` / `bybg` 对象保存相机、标记、MapView 绑定状态 |
 | `Geo.java` | WGS-84 → GCJ-02 坐标转换 |
 | `IconUtil.java` | 捕获原 Marker 图标 |
 | `SettingsActivity.java` | 模块安装说明页 |
 
 ## 已知限制
 
-- **仅支持最新版 Google 相册**：当前只对 **8.3.0.1035852144** 的混淆类名和布局做了适配；Google 相册升级后可能需要重新分析并发布模块新版本。
+- **仅支持最新版 Google 相册**：当前只对 **8.4.0.1038368332** 的混淆类名和布局做了适配；Google 相册升级后可能需要重新分析并发布模块新版本。
 - **这是地图覆盖，不是完整的高德 Android SDK 替换**。原地图控件仍在底层负责相机、手势和 Google 相册数据回调。
 - 省流量优化停止的是 Google 地图瓦片加载；Google 相册用于照片、标记和账号的数据请求仍会照常联网，因此不能视为完全断网。
 - 照片标记点击仍由底层 Google 地图命中。GCJ-02 纠偏后，点击位置可能和视觉位置略有偏差；可以通过照片列表选择照片。
@@ -180,7 +180,7 @@ GitHub Actions 会自动执行 [`scripts/build-apk.sh`](scripts/build-apk.sh)，
 ```bash
 # 需要 JDK 17 + Android SDK（build-tools 提供 aapt2、d8、zipalign、apksigner）
 bash scripts/build-apk.sh
-# 输出：dist/photos-amap-lsposed-v1.2.0.apk
+# 输出：dist/photos-amap-lsposed-v1.3.0.apk
 ```
 
 构建只依赖 Android SDK 自带工具、JDK 和仓库内的 `libs/libxposed-api-102.jar`，不使用 Gradle 联网下载插件。

@@ -32,7 +32,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * camera still handles pan/zoom and the app's photo callbacks keep firing, while this
  * view paints the map tiles and photo pins captured from the app.
  *
- * Map modes (bxbk.e(int), same values as GoogleMap.MAP_TYPE_*):
+ * Map modes (byag.e(int), same values as GoogleMap.MAP_TYPE_*):
  *   1 normal  : AMap high-res road base + AMap transparent label overlay
  *   2 satellite: AMap satellite + AMap transparent label overlay
  *   3 terrain : AMap road base + global shaded relief + AMap label overlay

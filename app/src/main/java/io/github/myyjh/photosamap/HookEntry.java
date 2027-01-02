@@ -29,14 +29,14 @@ import io.github.libxposed.api.XposedModuleInterface;
  * libxposed API 102 entry point. The module has a static scope (scope.list) containing only
  * com.google.android.apps.photos, so LSPosed / Vector never lets the user select other apps.
  *
- * Google Photos 8.3.0.1035852144 uses R8-obfuscated Maps wrapper classes:
- *   bxbk = GoogleMap wrapper, bxby = IGoogleMapDelegate proxy,
- *   bxcl = MarkerOptions, bxck = Marker, bxcf = BitmapDescriptorFactory.
+ * Google Photos 8.4.0.1038368332 uses R8-obfuscated Maps wrapper classes:
+ *   byag = GoogleMap wrapper, byau = IGoogleMapDelegate proxy,
+ *   bybh = MarkerOptions, bybg = Marker, bybb = BitmapDescriptorFactory.
  */
 public final class HookEntry extends XposedModule {
     private static final String TAG = "PhotosAMap";
     private static final String PKG = "com.google.android.apps.photos";
-    private static final long TESTED_VERSION_CODE = 52801743L;
+    private static final long TESTED_VERSION_CODE = 52841751L;
     private static final String OVERLAY_TAG = "photos_amap_overlay_v1";
 
     // Never create a Handler in <clinit>; module classes can be loaded in framework processes.
@@ -86,18 +86,18 @@ public final class HookEntry extends XposedModule {
 
     private void installHooks(final ClassLoader cl) {
         try {
-            final Class<?> bxby = Reflect.findClass("bxby", cl);
-            final Class<?> bxbk = Reflect.findClass("bxbk", cl);
-            final Class<?> bxcl = Reflect.findClass("bxcl", cl);
-            final Class<?> bxck = Reflect.findClass("bxck", cl);
-            final Class<?> bwcy = Reflect.findClass("bwcy", cl);
-            final Class<?> bxcf = Reflect.findClass("bxcf", cl);
+            final Class<?> byau = Reflect.findClass("byau", cl);
+            final Class<?> byag = Reflect.findClass("byag", cl);
+            final Class<?> bybh = Reflect.findClass("bybh", cl);
+            final Class<?> bybg = Reflect.findClass("bybg", cl);
+            final Class<?> bxbj = Reflect.findClass("bxbj", cl);
+            final Class<?> bybb = Reflect.findClass("bybb", cl);
             final Class<?> latLng = Reflect.findClass("com.google.android.gms.maps.model.LatLng", cl);
-            final Class<?> anev = Reflect.findClass("anev", cl);
-            log("map classes resolved: bxbk=" + bxbk.getName() + " bxck=" + bxck.getName());
+            final Class<?> anev = Reflect.findClass("Laoag", cl);
+            log("map classes resolved: byag=" + byag.getName() + " bybg=" + bybg.getName());
 
-            // marker options → bxbk.b(bxcl) returns bxck (Marker)
-            final Method mAddMarker = Reflect.method(bxbk, "b", bxcl);
+            // marker options → byag.b(bybh) returns bybg (Marker)
+            final Method mAddMarker = Reflect.method(byag, "b", bybh);
             hook(mAddMarker).intercept(chain -> {
                 Object result = chain.proceed();
                 try {
@@ -125,7 +125,7 @@ public final class HookEntry extends XposedModule {
                 return result;
             });
 
-            final Method mClear = Reflect.method(bxbk, "c");
+            final Method mClear = Reflect.method(byag, "c");
             hook(mClear).intercept(chain -> {
                 Object result = chain.proceed();
                 try {
@@ -136,7 +136,7 @@ public final class HookEntry extends XposedModule {
                 return result;
             });
 
-            final Method mPadding = Reflect.method(bxbk, "m", int.class, int.class, int.class, int.class);
+            final Method mPadding = Reflect.method(byag, "m", int.class, int.class, int.class, int.class);
             hook(mPadding).intercept(chain -> {
                 Object result = chain.proceed();
                 try {
@@ -150,7 +150,7 @@ public final class HookEntry extends XposedModule {
                 return result;
             });
 
-            final Method mSetType = Reflect.method(bxbk, "e", int.class);
+            final Method mSetType = Reflect.method(byag, "e", int.class);
             hook(mSetType).intercept(chain -> {
                 try {
                     Object self = chain.getThisObject();
@@ -176,7 +176,7 @@ public final class HookEntry extends XposedModule {
                 return chain.proceed();
             });
 
-            final Method mRemove = Reflect.method(bxck, "d");
+            final Method mRemove = Reflect.method(bybg, "d");
             hook(mRemove).intercept(chain -> {
                 Object result = chain.proceed();
                 try {
@@ -185,7 +185,7 @@ public final class HookEntry extends XposedModule {
                 return result;
             });
 
-            final Method mMove = Reflect.method(bxck, "f", latLng);
+            final Method mMove = Reflect.method(bybg, "f", latLng);
             hook(mMove).intercept(chain -> {
                 Object result = chain.proceed();
                 try {
@@ -199,7 +199,7 @@ public final class HookEntry extends XposedModule {
                 return result;
             });
 
-            final Method mIcon = Reflect.method(bxck, "j", bwcy);
+            final Method mIcon = Reflect.method(bybg, "j", bxbj);
             hook(mIcon).intercept(chain -> {
                 Object result = chain.proceed();
                 try {
@@ -211,7 +211,7 @@ public final class HookEntry extends XposedModule {
 
             // BitmapDescriptorFactory.fromBitmap(Bitmap): remember the local bitmap under the
             // returned BitmapDescriptor wrapper so our marker redraw can show the real thumbnail.
-            final Method fromBitmap = Reflect.method(bxcf, "P", Bitmap.class);
+            final Method fromBitmap = Reflect.method(bybb, "o", Bitmap.class);
             hook(fromBitmap).intercept(chain -> {
                 Object result = chain.proceed();
                 try {
@@ -227,7 +227,7 @@ public final class HookEntry extends XposedModule {
             // Even without this hook addMarker() would lazily create the same state, but this
             // also covers maps that do not add a marker yet.
             try {
-                final Method mMapReady = Reflect.method(anev, "bb", bxbk, Bundle.class);
+                final Method mMapReady = Reflect.method(anev, "aY", byag, Bundle.class);
                 hook(mMapReady).intercept(chain -> {
                     try {
                         Object map = chain.getArg(0);
@@ -243,17 +243,17 @@ public final class HookEntry extends XposedModule {
             }
 
             // Photo details uses public com.google.android.gms.maps.MapView. Wrap its
-            // obfuscated callback bxbq.a(bxbk) so each MapView gets its own MapState.
+            // obfuscated callback byam.a(byag) so each MapView gets its own MapState.
             try {
                 final Class<?> gmsMapView = Reflect.findClass("com.google.android.gms.maps.MapView", cl);
-                final Class<?> bxbq = Reflect.findClass("bxbq", cl);
-                final Method mGetMapAsync = Reflect.method(gmsMapView, "a", bxbq);
+                final Class<?> byam = Reflect.findClass("byam", cl);
+                final Method mGetMapAsync = Reflect.method(gmsMapView, "a", byam);
                 hook(mGetMapAsync).intercept(chain -> {
                     try {
                         Object callback = chain.getArg(0);
                         if (callback != null && !Proxy.isProxyClass(callback.getClass())) {
-                            Object wrapped = Proxy.newProxyInstance(bxbq.getClassLoader(),
-                                    new Class<?>[]{bxbq}, new MapViewReadyHandler(chain.getThisObject(), callback));
+                            Object wrapped = Proxy.newProxyInstance(byam.getClassLoader(),
+                                    new Class<?>[]{byam}, new MapViewReadyHandler(chain.getThisObject(), callback));
                             return chain.proceed(new Object[]{wrapped});
                         }
                     } catch (Throwable t) {
@@ -387,7 +387,7 @@ public final class HookEntry extends XposedModule {
         overlay.bind(state);
     }
 
-    /** Proxy for bxbq.a(bxbk) which keeps the association between MapView and map state. */
+    /** Proxy for byam.a(byag) which keeps the association between MapView and map state. */
     private static final class MapViewReadyHandler implements InvocationHandler {
         private final Object mapView;
         private final Object original;

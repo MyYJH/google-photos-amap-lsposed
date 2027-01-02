@@ -180,7 +180,7 @@ public final class SettingsActivity extends Activity {
         // Compatibility
         sectionTitle(root, "本次适配");
         LinearLayout compat = card();
-        bullet(compat, "Google 相册 8.3.0.1035852144", "安装包版本代码 52801743，targetSdk 37");
+        bullet(compat, "Google 相册 8.4.0.1038368332", "安装包版本代码 52841751，targetSdk 37");
         bullet(compat, "Android 17（API 37）· Pixel 10 Pro", "当前模块的 Hook 名称来自这台设备上安装的 Google 相册 APK。");
         bullet(compat, "Vector v2.2 / libxposed API 102", "使用现代 libxposed API 与 staticScope 固定作用域；若 Google 相册升级，地图内部类名可能变化。");
         addWithTop(root, compat, 0);
