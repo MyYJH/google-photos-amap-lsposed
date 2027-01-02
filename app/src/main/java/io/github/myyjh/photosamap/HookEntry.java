@@ -93,7 +93,6 @@ public final class HookEntry extends XposedModule {
             final Class<?> bxbj = Reflect.findClass("bxbj", cl);
             final Class<?> bybb = Reflect.findClass("bybb", cl);
             final Class<?> latLng = Reflect.findClass("com.google.android.gms.maps.model.LatLng", cl);
-            final Class<?> anev = Reflect.findClass("Laoag", cl);
             log("map classes resolved: byag=" + byag.getName() + " bybg=" + bybg.getName());
 
             // marker options → byag.b(bybh) returns bybg (Marker)
@@ -222,25 +221,6 @@ public final class HookEntry extends XposedModule {
                 } catch (Throwable ignored) {}
                 return result;
             });
-
-            // Register the MapExplore wrapper as soon as the app's onMapReady callback runs.
-            // Even without this hook addMarker() would lazily create the same state, but this
-            // also covers maps that do not add a marker yet.
-            try {
-                final Method mMapReady = Reflect.method(anev, "aY", byag, Bundle.class);
-                hook(mMapReady).intercept(chain -> {
-                    try {
-                        Object map = chain.getArg(0);
-                        if (map != null) MapRegistry.stateFor(map);
-                    } catch (Throwable t) {
-                        log("MapExplore map-ready hook: " + t);
-                    }
-                    return chain.proceed();
-                });
-                log("MapExplore map-ready hook installed");
-            } catch (Throwable t) {
-                log("MapExplore map-ready hook failed: " + t);
-            }
 
             // Photo details uses public com.google.android.gms.maps.MapView. Wrap its
             // obfuscated callback byam.a(byag) so each MapView gets its own MapState.
